@@ -1,142 +1,76 @@
-import { Coffee, IceCream, Sandwich, GlassWater } from "lucide-react";
-import coffeeImg from "@/assets/coffee.jpg";
-import mocktailsImg from "@/assets/mocktails.jpg";
-import momosImg from "@/assets/momos.jpg";
-import friesImg from "@/assets/fries.jpg";
-import milkshakesImg from "@/assets/milkshakes.jpg";
-import wafflesImg from "@/assets/waffles.jpg";
-import pancakesImg from "@/assets/pancakes.jpg";
-import icecreamImg from "@/assets/icecream.jpg";
+﻿import { useState } from "react";
+import { Search } from "lucide-react";
+import { menu } from "@/menu";
 
-const menuCategories = [
-  {
-    title: "Hot & Cold Coffee",
-    description: "Artisan brews crafted with premium beans",
-    image: coffeeImg,
-    icon: Coffee,
-    items: ["Espresso", "Latte", "Cappuccino", "Cold Brew", "Iced Mocha"],
-  },
-  {
-    title: "Mocktails & Slush",
-    description: "Refreshing drinks to cool you down",
-    image: mocktailsImg,
-    icon: GlassWater,
-    items: ["Virgin Mojito", "Blue Lagoon", "Fruit Punch", "Mango Slush"],
-  },
-  {
-    title: "Momos",
-    description: "Steamed or fried with spicy chutneys",
-    image: momosImg,
-    icon: Sandwich,
-    items: ["Veg Momos", "Chicken Momos", "Paneer Momos", "Tandoori Momos"],
-  },
-  {
-    title: "Fries & Snacks",
-    description: "Crispy, golden, and irresistible",
-    image: friesImg,
-    icon: Sandwich,
-    items: ["Classic Fries", "Peri Peri Fries", "Cheese Loaded Fries"],
-  },
-  {
-    title: "Milkshakes",
-    description: "Thick, creamy, and indulgent",
-    image: milkshakesImg,
-    icon: GlassWater,
-    items: ["Chocolate", "Strawberry", "Oreo", "Butterscotch", "Vanilla"],
-  },
-  {
-    title: "Waffles",
-    description: "Belgian style with your favorite toppings",
-    image: wafflesImg,
-    icon: Sandwich,
-    items: ["Classic Maple", "Nutella", "Berry Delight", "Ice Cream Waffle"],
-  },
-  {
-    title: "Pancakes",
-    description: "Fluffy stacks of morning bliss",
-    image: pancakesImg,
-    icon: Sandwich,
-    items: ["Buttermilk", "Blueberry", "Chocolate Chip", "Banana Walnut"],
-  },
-  {
-    title: "Ice Creams",
-    description: "Premium scoops in artisan flavors",
-    image: icecreamImg,
-    icon: IceCream,
-    items: ["Vanilla Bean", "Belgian Chocolate", "Strawberry", "Mango"],
-  },
+const categories = menu.flat();
+const sections = [
+  { name: "Food", entries: menu[0] },
+  { name: "Desserts", entries: menu[1].slice(0, 3) },
+  { name: "Drinks", entries: menu[1].slice(3) },
 ];
 
-const MenuSection = () => {
+export default function MenuSection() {
+  const [section, setSection] = useState(sections[0]);
+  const [query, setQuery] = useState("");
+  const search = query.toLowerCase().trim();
+  const terms = search.split(/\s+/);
+  const results = search ? categories.map(category => ({
+    ...category,
+    items: category.items.filter(item => {
+      const text = [category.title, item.name, item.note].join(" ").toLowerCase();
+      return terms.every(term => text.includes(term));
+    }),
+  })).filter(category => category.items.length) : section.entries;
+
   return (
-    <section id="menu" className="py-20 md:py-28 bg-warm-gradient">
-      <div className="container mx-auto px-4">
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <span className="inline-block text-accent font-semibold tracking-wide uppercase text-sm mb-4">
-            Our Menu
-          </span>
-          <h2 className="font-serif text-3xl md:text-5xl font-bold text-foreground mb-4">
-            Taste the <span className="text-accent">Difference</span>
-          </h2>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-            From energizing coffees to decadent desserts, every item is crafted with love and the finest ingredients.
-          </p>
-        </div>
-
-        {/* Menu Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {menuCategories.map((category, index) => (
-            <div
-              key={category.title}
-              className="group bg-card-gradient rounded-2xl overflow-hidden shadow-card hover:shadow-elevated transition-all duration-500 hover:-translate-y-2"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              {/* Image */}
-              <div className="relative h-48 overflow-hidden">
-                <img
-                  src={category.image}
-                  alt={category.title}
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-coffee-dark/60 to-transparent" />
-                <div className="absolute bottom-4 left-4">
-                  <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center">
-                    <category.icon className="w-5 h-5 text-accent-foreground" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-5">
-                <h3 className="font-serif text-xl font-bold text-foreground mb-2">
-                  {category.title}
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4">
-                  {category.description}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {category.items.slice(0, 3).map((item) => (
-                    <span
-                      key={item}
-                      className="text-xs bg-secondary text-secondary-foreground px-2 py-1 rounded-full"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                  {category.items.length > 3 && (
-                    <span className="text-xs text-muted-foreground">
-                      +{category.items.length - 3} more
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
+    <section id="menu" className="wrap band">
+      <div className="menu-head">
+        <h2>The menu</h2>
+        <label className="search">
+          <Search size={20} />
+          <input type="search" aria-label="Search all menu items" placeholder="Search all items"
+            value={query} onChange={event => setQuery(event.target.value)} />
+        </label>
+      </div>
+      <div className="filters">
+        {sections.map(group => (
+          <button key={group.name} aria-pressed={!search && section === group}
+            onClick={() => { setQuery(""); setSection(group); }}>
+            {group.name}
+          </button>
+        ))}
+      </div>
+      {search && <p role="status" className="results">
+        {results.length ? "Matches across the full menu" : "No matches. Try another dish or drink."}
+        <button onClick={() => setQuery("")}>Clear search</button>
+      </p>}
+      <div className="menu-list">
+        {[0, 1].map(column => (
+          <div key={column}>
+            {results.filter((_, i) => i % 2 === column).map(({ title, sizes, items }, position) => (
+              <details key={title + Boolean(search)} open={Boolean(search) || position === 0}>
+                <summary>{title}</summary>
+                <table aria-label={title}>
+                  <thead>
+                    <tr>
+                      <th scope="col"><span className="sr-only">Item</span></th>
+                      {sizes.map(size => <th scope="col" key={size}>{size}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map(({ name, prices, note }) => (
+                      <tr key={name}>
+                        <th scope="row">{name}{note && <small>{note}</small>}</th>
+                        {prices.map((price, i) => <td key={sizes[i]}>₹{price}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </details>
+            ))}
+          </div>
+        ))}
       </div>
     </section>
   );
-};
-
-export default MenuSection;
+}
